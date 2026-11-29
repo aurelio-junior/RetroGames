@@ -1,5 +1,25 @@
 ﻿import api from './api'
 
+export const autenticacaoApi = {
+  async entrar(email, senha) {
+    const resposta = await api.post('/Autenticacao/login', {
+      email,
+      senha,
+    })
+    return resposta.data.data
+  },
+
+  async sair() {
+    const resposta = await api.post('/Autenticacao/logout')
+    return resposta.data.data
+  },
+
+  async usuarioAtual() {
+    const resposta = await api.get('/Autenticacao/eu')
+    return resposta.data.data
+  },
+}
+
 export const jogoApi = {
   async listar(params = {}) {
     const resposta = await api.get('/Jogo', { params })
