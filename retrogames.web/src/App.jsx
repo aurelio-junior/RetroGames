@@ -2,6 +2,7 @@
 import Layout from './components/Layout'
 import Catalogo from './pages/Catalogo/Catalogo'
 import DetalheJogo from './pages/Catalogo/DetalheJogo'
+import Login from './pages/Autenticacao/Login'
 import NaoEncontrada from './pages/NaoEncontrada'
 
 function App() {
@@ -10,6 +11,7 @@ function App() {
       <Route path="/" element={<Layout />}>
         <Route index element={<Catalogo />} />
         <Route path="jogos/:id" element={<DetalheJogo />} />
+        <Route path="login" element={<Login />} />
         <Route path="*" element={<NaoEncontrada />} />
       </Route>
     </Routes>
