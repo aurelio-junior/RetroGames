@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using RetroGames.Model.Constantes;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers;
@@ -78,6 +79,69 @@ public class JogoController : ControllerBase
         {
             ResponseCode = ResponseCodes.SUCESSO,
             Data = data,
+            ErrorMessage = null
+        });
+    }
+
+    [HttpPost]
+    [Authorize(Policy = Politicas.Administrador)]
+    public async Task<IActionResult> Inserir(
+        [FromBody] InserirJogoRequestApiModel request)
+    {
+        var jogo = request.ParaModelo();
+
+        var criado = await _jogoService.InserirAsync(
+            jogo,
+            request.IdsGeneros);
+
+        var data = criado.ParaDetalheResponse();
+
+        var resposta =
+            new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>
+            {
+                ResponseCode = ResponseCodes.SUCESSO,
+                Data = data,
+                ErrorMessage = null
+            };
+
+        return CreatedAtAction(
+            nameof(ListarPorId),
+            new { id = criado.Jogo.Id },
+            resposta);
+    }
+
+    [HttpPut("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
+    public async Task<IActionResult> Alterar(
+        int id,
+        [FromBody] AlterarJogoRequestApiModel request)
+    {
+        var jogo = request.ParaModelo();
+        jogo.Id = id;
+
+        var atualizado = await _jogoService.AlterarAsync(
+            jogo,
+            request.IdsGeneros);
+
+        var data = atualizado.ParaDetalheResponse();
+
+        return Ok(new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>
+        {
+            ResponseCode = ResponseCodes.SUCESSO,
+            Data = data,
+            ErrorMessage = null
+        });
+    }
+
+    [HttpDelete("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
+    public async Task<IActionResult> Desativar(int id)
+    {
+        await _jogoService.DesativarAsync(id);
+
+        return Ok(new RetroGamesResponseApiModel
+        {
+            ResponseCode = ResponseCodes.SUCESSO,
             ErrorMessage = null
         });
     }

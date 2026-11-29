@@ -1,4 +1,5 @@
-﻿using RetroGames.Services;
+﻿using RetroGames.Model.Model;
+using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
 
 namespace RetroGames.WebApi.Mappers;
@@ -63,6 +64,36 @@ public static class JogoMapper
             Generos = detalhe.Generos
                 .Select(genero => genero.ParaResponse())
                 .ToList()
+        };
+    }
+
+    public static Jogo ParaModelo(
+        this InserirJogoRequestApiModel request)
+    {
+        return new Jogo
+        {
+            Nome = request.Nome,
+            Descricao = request.Descricao,
+            AnoLancamento = request.AnoLancamento,
+            Preco = request.Preco,
+            Estoque = request.Estoque,
+            IdPlataforma = request.IdPlataforma,
+            IdCondicaoJogo = request.IdCondicaoJogo
+        };
+    }
+
+    public static Jogo ParaModelo(
+        this AlterarJogoRequestApiModel request)
+    {
+        return new Jogo
+        {
+            Nome = request.Nome,
+            Descricao = request.Descricao,
+            AnoLancamento = request.AnoLancamento,
+            Preco = request.Preco,
+            Estoque = request.Estoque,
+            IdPlataforma = request.IdPlataforma,
+            IdCondicaoJogo = request.IdCondicaoJogo
         };
     }
 }
