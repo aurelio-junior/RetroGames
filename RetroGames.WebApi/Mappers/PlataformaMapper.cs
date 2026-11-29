@@ -16,4 +16,26 @@ public static class PlataformaMapper
             AnoLancamento = plataforma.AnoLancamento
         };
     }
+
+    public static Plataforma ParaModelo(
+        this InserirPlataformaRequestApiModel request)
+    {
+        return new Plataforma
+        {
+            Nome = request.Nome,
+            Fabricante = request.Fabricante,
+            AnoLancamento = request.AnoLancamento
+        };
+    }
+
+    public static Plataforma ParaModelo(
+        this AlterarPlataformaRequestApiModel request)
+    {
+        return new Plataforma
+        {
+            Nome = request.Nome,
+            Fabricante = request.Fabricante,
+            AnoLancamento = request.AnoLancamento
+        };
+    }
 }

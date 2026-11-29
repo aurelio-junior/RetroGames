@@ -1,4 +1,9 @@
-﻿using RetroGames.WebApi.Configuration;
+﻿using System.Text.Json;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.Configuration;
+using RetroGames.WebApi.Filters;
 using RetroGames.WebApi.Middlewares;
 
 DotNetEnv.Env.TraversePath().Load();
@@ -17,7 +22,40 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
 
-builder.Services.AddControllers();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+
+builder.Services
+    .AddControllers(options =>
+    {
+        options.Filters.Add<FluentValidationFilter>();
+    })
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var erros = context.ModelState
+                .Where(item => item.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    item => JsonNamingPolicy.CamelCase.ConvertName(item.Key),
+                    item => item.Value!.Errors
+                        .Select(erro =>
+                            string.IsNullOrWhiteSpace(erro.ErrorMessage)
+                                ? "Valor inválido."
+                                : erro.ErrorMessage)
+                        .ToArray());
+
+            var resposta =
+                new RetroGamesResponseApiModel<Dictionary<string, string[]>>
+                {
+                    ResponseCode = ResponseCodes.MODEL_STATE_INVALIDO.Code,
+                    Data = erros,
+                    ErrorMessage = ResponseCodes.MODEL_STATE_INVALIDO.DefaultMessage
+                };
+
+            return new BadRequestObjectResult(resposta);
+        };
+    });
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -42,4 +80,3 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 
 app.Run();
-
