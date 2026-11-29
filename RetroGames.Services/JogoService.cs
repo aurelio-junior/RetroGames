@@ -1,4 +1,4 @@
-﻿using System.Transactions;
+using System.Transactions;
 using RetroGames.Model.Model;
 using RetroGames.Repository;
 
@@ -18,7 +18,8 @@ public class JogoService : IJogoService
         int? idPlataforma,
         int? idGenero,
         int pagina,
-        int tamanhoPagina)
+        int tamanhoPagina,
+        bool incluirInativos)
     {
         IReadOnlyCollection<int>? idsJogos = null;
 
@@ -37,7 +38,7 @@ public class JogoService : IJogoService
             busca,
             idPlataforma,
             idsJogos,
-            false,
+            incluirInativos,
             pagina,
             tamanhoPagina);
 
@@ -46,11 +47,13 @@ public class JogoService : IJogoService
         return (detalhes, resultado.Total);
     }
 
-    public async Task<JogoDetalheServiceModel> BuscarPorIdAsync(int id)
+    public async Task<JogoDetalheServiceModel> BuscarPorIdAsync(
+        int id,
+        bool incluirInativos)
     {
         var jogo = await _repositorio.Jogo.BuscarPorIdAsync(id);
 
-        if (jogo == null || !jogo.Ativo)
+        if (jogo == null || (!incluirInativos && !jogo.Ativo))
         {
             throw new BusinessRuleException(
                 BusinessErrors.JOGO_NAO_ENCONTRADO);

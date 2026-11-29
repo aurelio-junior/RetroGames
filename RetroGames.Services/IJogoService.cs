@@ -1,4 +1,4 @@
-﻿using RetroGames.Model.Model;
+using RetroGames.Model.Model;
 
 namespace RetroGames.Services;
 
@@ -9,9 +9,12 @@ public interface IJogoService
         int? idPlataforma,
         int? idGenero,
         int pagina,
-        int tamanhoPagina);
+        int tamanhoPagina,
+        bool incluirInativos);
 
-    Task<JogoDetalheServiceModel> BuscarPorIdAsync(int id);
+    Task<JogoDetalheServiceModel> BuscarPorIdAsync(
+        int id,
+        bool incluirInativos);
 
     Task<JogoDetalheServiceModel> InserirAsync(
         Jogo jogo,

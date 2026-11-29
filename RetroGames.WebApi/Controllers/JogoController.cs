@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using RetroGames.Model.Constantes;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.Mappers;
@@ -17,17 +19,22 @@ public class JogoController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Listar(
         [FromQuery] ListarJogoRequestApiModel request)
     {
         var filtro = request.ParaFiltro();
+
+        var incluirInativos = User.IsInRole(
+            PerfilIds.Administrador.ToString());
 
         var (jogos, total) = await _jogoService.ListarAsync(
             filtro.Busca,
             filtro.IdPlataforma,
             filtro.IdGenero,
             filtro.Pagina,
-            filtro.TamanhoPagina);
+            filtro.TamanhoPagina,
+            incluirInativos);
 
         var itens = jogos
             .Select(jogo => jogo.ParaListarResponse())
@@ -55,9 +62,15 @@ public class JogoController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> ListarPorId(int id)
     {
-        var jogo = await _jogoService.BuscarPorIdAsync(id);
+        var incluirInativos = User.IsInRole(
+            PerfilIds.Administrador.ToString());
+
+        var jogo = await _jogoService.BuscarPorIdAsync(
+            id,
+            incluirInativos);
 
         var data = jogo.ParaDetalheResponse();
 

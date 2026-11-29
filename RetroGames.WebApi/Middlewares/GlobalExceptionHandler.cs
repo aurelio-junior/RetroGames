@@ -21,7 +21,18 @@ public class GlobalExceptionHandler : IExceptionHandler
     {
         RetroGamesResponseApiModel resposta;
 
-        if (exception is BusinessRuleException erroNegocio)
+        if (exception is CredenciaisInvalidasException)
+        {
+            httpContext.Response.StatusCode =
+                StatusCodes.Status401Unauthorized;
+
+            resposta = new RetroGamesResponseApiModel
+            {
+                ResponseCode = ResponseCodes.CREDENCIAIS_INVALIDAS.Code,
+                ErrorMessage = ResponseCodes.CREDENCIAIS_INVALIDAS.DefaultMessage
+            };
+        }
+        else if (exception is BusinessRuleException erroNegocio)
         {
             httpContext.Response.StatusCode = (int)erroNegocio.Erro.Status;
 
